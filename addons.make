@@ -1,0 +1,6 @@
+ofxGui
+ofxMidi
+ofxDropdown
+ofxFft
+ofxAudioFile
+ofxSoundObjects
