@@ -17,7 +17,8 @@
 #define VIDEO_PLAYERS 4
 #define N_BINS 3
 
-struct scene {
+struct Scene
+{
 	float seed;
 	float threshold;
 	float decay;
@@ -25,82 +26,90 @@ struct scene {
 	float level;
 };
 
-struct imageSource {
-	string path;
-	int type;
+enum SourceType
+{
+	Image,
+	Video
 };
 
-class ofApp : public ofBaseApp, public ofxMidiListener{
+struct MediaSource
+{
+	std::string path;
+	SourceType type;
+};
 
-	public:
-		void setup();
-		void update();
-		void draw();
-		void exit();
+class ofApp : public ofBaseApp, public ofxMidiListener
+{
 
-		void keyPressed(int key);
-		void keyReleased(int key);
-		void mouseMoved(int x, int y );
-		void mouseDragged(int x, int y, int button);
-		void mousePressed(int x, int y, int button);
-		void mouseReleased(int x, int y, int button);
-		void mouseEntered(int x, int y);
-		void mouseExited(int x, int y);
-		void windowResized(int w, int h);
-		void dragEvent(ofDragInfo dragInfo);
-		void gotMessage(ofMessage msg);
+public:
+	void setup();
+	void update();
+	void draw();
+	void exit();
 
-		void updateFFTBins();
-		void selectMidiDevice(int &deviceName);
-		void newMidiMessage(ofxMidiMessage& eventArgs);
-		void saveScene(int number);
-		void loadScene(int number);
-		void loadVideo(string path);
-		void loadRandomVideo(ofDirectory dir);
-		void jumpRandomPoint();
+	void keyPressed(int key);
+	void keyReleased(int key);
+	void mouseMoved(int x, int y);
+	void mouseDragged(int x, int y, int button);
+	void mousePressed(int x, int y, int button);
+	void mouseReleased(int x, int y, int button);
+	void mouseEntered(int x, int y);
+	void mouseExited(int x, int y);
+	void windowResized(int w, int h);
+	void dragEvent(ofDragInfo dragInfo);
+	void gotMessage(ofMessage msg);
 
-		void audioIn(ofSoundBuffer & input);
-	
-		ofxMidiIn midiIn;
+	void updateFFTBins();
+	void selectMidiDevice(int &deviceName);
+	void newMidiMessage(ofxMidiMessage &eventArgs);
+	void saveScene(int number);
+	void loadScene(int number);
+	void loadVideo(std::string path);
+	void loadRandomVideo(ofDirectory dir);
+	void jumpRandomPoint();
 
-		ofSoundStream stream;
-		ofxSoundInput input;
-		ofxSoundOutput output;
-		FftObject fft;
+	void audioIn(ofSoundBuffer &input);
 
-		float fftBins[N_BINS]; // low, mid, high
-		float fftBinsPrev[N_BINS]; // low, mid, high
+	ofxMidiIn midiIn;
 
-		shared_ptr<GuiApp> gui;
+	ofSoundStream stream;
+	ofxSoundInput input;
+	ofxSoundOutput output;
+	FftObject fft;
 
-		scene scenes[4];
-		vector<imageSource> imageSources;
+	float fftBins[N_BINS];	   // low, mid, high
+	float fftBinsPrev[N_BINS]; // low, mid, high
 
-	private:
-    	ofBufferObject A1, A2;
+	std::shared_ptr<GuiApp> gui;
 
-		ofDirectory videosDir;
-		ofDirectory imagesDir;
-		
-		ofVideoPlayer players[VIDEO_PLAYERS];
+	Scene scenes[4];
+	std::vector<MediaSource> mediaSources;
 
-		int width, height;
-		int current_video = 0;
-		int loading_video = -1;
+private:
+	ofBufferObject A1, A2;
 
-		int source = 0; // source of reaction
-		int dest = 0;	// display
+	ofDirectory videosDir;
+	ofDirectory imagesDir;
 
-    	ofImage reaction, screenshot;
-		ofTexture frameTexture, reactionTexture;
-    	ofFbo fbo, seedFbo, reactionFbo, compFbo;
-    	ofShader shader, seedShader, computeShader, compShader;
+	ofVideoPlayer players[VIDEO_PLAYERS];
 
-		ofPlanePrimitive plane;
+	int width, height;
+	int current_video = 0;
+	int loading_video = -1;
 
-    	float A1cpu[W*H];
-    	float A2cpu[W*H];
+	int source = 0; // source of reaction
+	int dest = 0;	// display
 
-		float smoothedVol = 0.0;
-    	bool debug, controls, pause;
+	ofImage reaction, screenshot;
+	ofTexture frameTexture, reactionTexture;
+	ofFbo fbo, seedFbo, reactionFbo, compFbo;
+	ofShader shader, seedShader, computeShader, compShader;
+
+	ofPlanePrimitive plane;
+
+	float A1cpu[W * H];
+	float A2cpu[W * H];
+
+	float smoothedVol = 0.0;
+	bool debug, controls, pause;
 };
